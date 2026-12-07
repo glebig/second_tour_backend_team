@@ -1,3 +1,9 @@
-.gradle/
-.kotlin/
+.idea/
 build/
+.gradle/
+*.iml
+out/
+*.class
+*.jar
+test.json
+!gradle/wrapper/gradle-wrapper.jar
