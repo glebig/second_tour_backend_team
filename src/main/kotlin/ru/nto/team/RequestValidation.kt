@@ -4,10 +4,11 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.time.format.ResolverStyle
 
 
 public object RequestValidation{
-    public val DATE_FORMATER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+    public val DATE_FORMATER = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss").withResolverStyle(ResolverStyle.STRICT)
 
     fun normalizePhone(phone: String): String {
         return phone.replace(Regex("[^\\d+]"), "")
@@ -41,15 +42,13 @@ public object RequestValidation{
                 errors["validTo"] = "Недопустимый формат"
             } else if (bvt1 == null) {
                 errors["validTo"] = "Недопустимый формат даты"
-            } else if (bvf1 != null && bvt1.isBefore(bvf1)) {
+            } else if (bvf1 != null && !bvt1.isAfter(bvf1)) {
                 errors["validTo"] = "validTo должен быть позже validFrom"
-            } else if (bvf1 != null && bvt1.toLocalDate() != bvf1.toLocalDate()) {
-            errors["validTo"] = "validTo должен быть в тот же день, что и validFrom"
-        }
+            }
         if((bf?.length ?: 0) < 5 || (bf?.length ?: 0) > 150){
             errors["fullName"] = "Недопустимый формат"
         }
-        if((bp?.length ?: 0) != 12 || (bp?.take(2) ?: "") != "+7"){
+        if (bp == null || !bp.matches(Regex("^\\+7\\d{10}$"))) {
             errors["phone"] = "Недопустимый формат"
         }
         if((bo?.length ?: 0) > 150){

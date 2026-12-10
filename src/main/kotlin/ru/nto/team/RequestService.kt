@@ -85,8 +85,8 @@ class RequestService(
             throw ApiException(401, "Unauthorized")
         }
         val errors = RequestValidation.validateCreateRequest(body).toMutableMap()
-        val validFrom = body.validFrom?.let { RequestValidation.parseDate(it) }
-        val validTo = body.validTo?.let { RequestValidation.parseDate(it) }
+        val validFrom = body.validFrom?.trim()?.let { RequestValidation.parseDate(it) }
+        val validTo = body.validTo?.trim()?.let { RequestValidation.parseDate(it) }
         if (body.validFrom != null && validFrom == null) {
             errors["validFrom"] = "Invalid format"
         }
