@@ -13,7 +13,7 @@ class ProfileDto(
 )
 class RequestListDto(
     val id: Long,
-    val purpose: String,
+    val fullName: String,
     val validFrom: String,
     val validTo: String,
     val status: RequestStatus

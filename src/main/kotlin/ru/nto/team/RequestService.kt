@@ -26,7 +26,7 @@ class RequestService(
         }
         val parsedStatus = if (status != null) {
             try {
-                RequestStatus.valueOf(status.uppercase())
+                RequestStatus.valueOf(status)
             } catch (e: IllegalArgumentException) {
                 throw ApiException(400, "Invalid status")
             }
@@ -34,17 +34,17 @@ class RequestService(
             null
         }
         val requests = if (parsedStatus != null) {
-            passRepository.findByHostAndStatusOrderByValidFromAsc(staff, parsedStatus)
+            passRepository.findByHostAndStatusOrderByValidFrom(staff, parsedStatus)
         } else {
-            passRepository.findByHostOrderByValidFromAsc(staff)
+            passRepository.findByHostOrderByValidFrom(staff)
         }
-        return requests.map { req ->
+        return requests.map {
             RequestListDto(
-                id = req.id,
-                purpose = req.purpose,
-                validFrom = req.validFrom.format(RequestValidation.DATE_FORMATER),
-                validTo = req.validTo.format(RequestValidation.DATE_FORMATER),
-                status = req.status
+                id = it.id,
+                fullName = it.fullName,
+                validFrom = it.validFrom.format(RequestValidation.DATE_FORMATER),
+                validTo = it.validTo.format(RequestValidation.DATE_FORMATER),
+                status = it.status
             )
         }
     }
@@ -58,7 +58,7 @@ class RequestService(
         }
         val request = passRepository.findById(id).orElse(null)
         if (request == null || request.host.id != staff.id) {
-            throw ApiException(404, "Not found")
+            throw ApiException(404, "Request not found")
         }
         return RequestDetailsDto(
             id = request.id,
@@ -152,7 +152,7 @@ class RequestService(
         }
         val request = passRepository.findById(id).orElse(null)
         if (request == null || request.host.id != staff.id) {
-            throw ApiException(404, "Not found")
+            throw ApiException(404, "Request not found")
         }
         if (request.status != RequestStatus.PENDING) {
             throw ApiException(409, "Invalid status transition")
@@ -177,7 +177,7 @@ class RequestService(
     fun decide(id: Long, body: DecisionBody): RequestDetailsDto {
         val request = passRepository.findById(id).orElse(null)
         if (request == null) {
-            throw ApiException(404, "Not found")
+            throw ApiException(404, "Request not found")
         }
         val errors = mutableMapOf<String, String>()
 

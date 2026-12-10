@@ -12,6 +12,6 @@ interface StaffRepository : JpaRepository<Staff, Long> {
 interface PassRepository : JpaRepository<PassRequest, Long> {
     @Query("Select p from PassRequest p where p.host.id = :hostId and p.phone = :normalizedPhone AND p.status IN :statuses AND p.validFrom < :newTo AND p.validTo > :newFrom")
     fun findByHostAndPhoneAndValidFromAndValidToAndStatusIn(@Param("hostId") hostId : Long, @Param("statuses") statuses : List<RequestStatus>, @Param("normalizedPhone") normalizedPhone : String, @Param("newFrom") newFrom : LocalDateTime, @Param("newTo") newTo : LocalDateTime) : PassRequest?
-    fun findByHostOrderByValidFromAsc(host: Staff): List<PassRequest>
-    fun findByHostAndStatusOrderByValidFromAsc(host: Staff, status: RequestStatus): List<PassRequest>
+    fun findByHostOrderByValidFrom(host: Staff): List<PassRequest>
+    fun findByHostAndStatusOrderByValidFrom(host: Staff, status: RequestStatus): List<PassRequest>
 }
