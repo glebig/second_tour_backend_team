@@ -32,19 +32,20 @@ public object RequestValidation{
         val bvt = body.validTo?.trim()
         val bvf1 = if (bvf.isNullOrBlank()) null else parseDate(bvf)
         val bvt1 = if (bvt.isNullOrBlank()) null else parseDate(bvt)
-        if(bvf.isNullOrBlank()){
+        if (bvf.isNullOrBlank()) {
             errors["validFrom"] = "Недопустимый формат"
-        }
-        else if (bvf1 == null) {
+        } else if (bvf1 == null) {
             errors["validFrom"] = "Недопустимый формат даты"
         }
-        if(bvt.isNullOrBlank()){
-                errors["validTo"] = "Недопустимый формат"
-            } else if (bvt1 == null) {
-                errors["validTo"] = "Недопустимый формат даты"
-            } else if (bvf1 != null && !bvt1.isAfter(bvf1)) {
-                errors["validTo"] = "validTo должен быть позже validFrom"
-            }
+        if (bvt.isNullOrBlank()) {
+            errors["validTo"] = "Недопустимый формат"
+        } else if (bvt1 == null) {
+            errors["validTo"] = "Недопустимый формат даты"
+        } else if (bvf1 != null && !bvt1.isAfter(bvf1)) {
+            errors["validTo"] = "validTo должен быть позже validFrom"
+        } else if (bvf1 != null && bvt1.toLocalDate() != bvf1.toLocalDate()) {
+            errors["validTo"] = "validTo должен быть в тот же день, что и validFrom"
+        }
         if((bf?.length ?: 0) < 5 || (bf?.length ?: 0) > 150){
             errors["fullName"] = "Недопустимый формат"
         }
